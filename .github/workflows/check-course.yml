@@ -1,0 +1,30 @@
+name: Проверка курса Java
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Компиляция и запуск CLI-проекта
+        run: |
+          javac projects/cli-budget-tracker/src/*.java
+          java -cp projects/cli-budget-tracker/src Main
+      - name: Проверка Markdown
+        run: |
+          python3 -c "
+          import pathlib
+          for p in list(pathlib.Path('src').rglob('*.md')):
+              t = p.read_text(encoding='utf-8')
+              assert t.count('\`\`\`') % 2 == 0, f'Незакрытый блок кода в {p}'
+          print('Markdown OK')
+          "
